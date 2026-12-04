@@ -155,8 +155,13 @@ class Bot {
       return HOLD;
     }
     const a = asset as Asset;
+    // Defensive: a candle with a zero open or close is skipped (HOLD) instead
+    // of being fed to the ledger — a zero open would divide by zero when a
+    // pending buy fills, which would crash the whole run. Real candles never
+    // carry a zero price, so this never changes a decision on live data.
     const o = BigInt(open);
     const k = BigInt(close);
+    if (o === 0n || k === 0n) return HOLD;
     this.resolve(a, t as number, o);
     this.latest.set(a, k);
     const h = this.hist.get(a)!;
